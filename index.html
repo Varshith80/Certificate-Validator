@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CertSecure - Jharkhand Blockchain Certificate Verification Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://unpkg.com/tesseract.js@v4/dist/tesseract.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h2>CertSecure Jharkhand</h2>
+                <span class="nav-subtitle">Blockchain Certificate Verification</span>
+            </div>
+            <div class="nav-actions">
+                <button id="themeToggle" class="btn btn--outline btn--sm">🌙 Dark</button>
+                <button id="langToggle" class="btn btn--outline btn--sm">हिं</button>
+                <span id="userRole" class="user-role"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Role Selection Screen -->
+    <div id="roleSelection" class="role-selection">
+        <div class="container">
+            <div class="role-header">
+                <h1>Welcome to CertSecure Jharkhand</h1>
+                <p>Blockchain-powered certificate verification for Jharkhand state universities</p>
+                <div class="architecture-info">
+                    <p class="text-center" style="background: var(--color-bg-1); padding: var(--space-16); border-radius: var(--radius-lg); margin: var(--space-24) 0;">
+                        <strong>🔗 Jharkhand State Blockchain Certificate Registry</strong><br>
+                        Universities issue certificates → Store on blockchain → Employers verify with OCR + hash keys
+                    </p>
+                </div>
+            </div>
+            <div class="role-grid">
+                <div class="role-card" data-role="university">
+                    <div class="role-icon">🏛️</div>
+                    <h3>University Admin</h3>
+                    <p>Issue certificates for Jharkhand universities, generate blockchain hashes</p>
+                    <ul class="role-features">
+                        <li>Issue digital certificates</li>
+                        <li>Generate blockchain hashes</li>
+                        <li>Store on distributed ledger</li>
+                    </ul>
+                </div>
+                <div class="role-card" data-role="employer">
+                    <div class="role-icon">💼</div>
+                    <h3>Employer</h3>
+                    <p>Verify certificates using advanced OCR + blockchain verification</p>
+                    <ul class="role-features">
+                        <li>Advanced OCR text extraction</li>
+                        <li>Blockchain hash verification</li>
+                        <li>Fraud detection analysis</li>
+                    </ul>
+                </div>
+                <div class="role-card" data-role="government">
+                    <div class="role-icon">🏛️</div>
+                    <h3>Government</h3>
+                    <p>Monitor Jharkhand education system, audit trails, compliance</p>
+                    <ul class="role-features">
+                        <li>System analytics</li>
+                        <li>Institution monitoring</li>
+                        <li>Compliance management</li>
+                    </ul>
+                </div>
+                <div class="role-card" data-role="student">
+                    <div class="role-icon">🎓</div>
+                    <h3>Student Portal</h3>
+                    <p>Access your certificates, download QR codes, share credentials</p>
+                    <ul class="role-features">
+                        <li>Digital certificate access</li>
+                        <li>QR code generation</li>
+                        <li>Credential sharing</li>
+                        <li>Verification tracking</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- University Dashboard -->
+    <div id="universityDashboard" class="dashboard hidden">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1>Jharkhand University Admin Dashboard</h1>
+                <button class="btn btn--secondary" onclick="showRoleSelection()">Switch Role</button>
+            </div>
+            
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" data-tab="issue">Issue Certificate</button>
+                <button class="tab-btn" data-tab="records">Certificate Records</button>
+                <button class="tab-btn" data-tab="analytics">Analytics</button>
+            </div>
+
+            <!-- Issue Certificate Tab -->
+            <div id="issueTab" class="tab-content active">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Issue New Certificate</h3>
+                        <p class="text-secondary">Fill out certificate details and generate blockchain hash</p>
+                    </div>
+                    <div class="card__body">
+                        <form id="certificateForm" class="certificate-form">
+                            <div class="form-group">
+                                <label class="form-label">Student Name</label>
+                                <input type="text" class="form-control" id="studentName" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Course</label>
+                                <select class="form-control" id="course" required>
+                                    <option value="">Select Course</option>
+                                    <option value="Bachelor of Technology">Bachelor of Technology</option>
+                                    <option value="Bachelor of Science">Bachelor of Science</option>
+                                    <option value="Bachelor of Arts">Bachelor of Arts</option>
+                                    <option value="Master of Technology">Master of Technology</option>
+                                    <option value="Master of Science">Master of Science</option>
+                                    <option value="Master of Arts">Master of Arts</option>
+                                    <option value="Bachelor of Commerce">Bachelor of Commerce</option>
+                                    <option value="Master of Commerce">Master of Commerce</option>
+                                    <option value="Bachelor of Education">Bachelor of Education</option>
+                                    <option value="Master of Education">Master of Education</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Jharkhand University</label>
+                                <select class="form-control" id="university" required>
+                                    <option value="">Select Jharkhand University</option>
+                                    <option value="Ranchi University">Ranchi University</option>
+                                    <option value="Jharkhand University">Jharkhand University</option>
+                                    <option value="Binod Bihari Mahto Koyalanchal University">Binod Bihari Mahto Koyalanchal University</option>
+                                    <option value="Sido Kanhu Murmu University">Sido Kanhu Murmu University</option>
+                                    <option value="Central University of Jharkhand">Central University of Jharkhand</option>
+                                    <option value="Birsa Agricultural University">Birsa Agricultural University</option>
+                                    <option value="National Institute of Technology Jamshedpur">National Institute of Technology Jamshedpur</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Department/Specialization</label>
+                                <select class="form-control" id="department">
+                                    <option value="">Select Department</option>
+                                    <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+                                    <option value="Electronics & Communication">Electronics & Communication</option>
+                                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                    <option value="Civil Engineering">Civil Engineering</option>
+                                    <option value="Physics">Physics</option>
+                                    <option value="Chemistry">Chemistry</option>
+                                    <option value="Mathematics">Mathematics</option>
+                                    <option value="English">English</option>
+                                    <option value="Hindi">Hindi</option>
+                                    <option value="Commerce">Commerce</option>
+                                    <option value="Education">Education</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Grade</label>
+                                <select class="form-control" id="grade" required>
+                                    <option value="">Select Grade</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A">A</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B">B</option>
+                                    <option value="C+">C+</option>
+                                    <option value="C">C</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Graduation Year</label>
+                                <input type="number" class="form-control" id="graduationYear" min="2020" max="2025" required>
+                            </div>
+                            <button type="submit" class="btn btn--primary btn--full-width">Issue Certificate & Generate Blockchain Hash</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Blockchain Transaction Display -->
+                <div id="blockchainResult" class="card hidden">
+                    <div class="card__header">
+                        <h3>✅ Certificate Stored on Jharkhand Blockchain</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="blockchain-info">
+                            <div class="blockchain-field">
+                                <label>🔑 Blockchain Hash (for verification):</label>
+                                <div class="hash-container">
+                                    <input type="text" id="certHash" class="hash-display" readonly>
+                                    <button class="btn btn--outline btn--sm" onclick="copyToClipboard('certHash')">Copy</button>
+                                </div>
+                            </div>
+                            <div class="blockchain-field">
+                                <label>📊 Block Number:</label>
+                                <span id="blockNumber"></span>
+                            </div>
+                            <div class="blockchain-field">
+                                <label>⏰ Timestamp:</label>
+                                <span id="timestamp"></span>
+                            </div>
+                            <div class="blockchain-field">
+                                <label>✅ Status:</label>
+                                <span id="txStatus" class="status status--success">Confirmed on Blockchain</span>
+                            </div>
+                        </div>
+                        <div class="qr-section">
+                            <h4>Generated QR Code</h4>
+                            <p>Share this QR code for instant verification</p>
+                            <canvas id="qrCanvas"></canvas>
+                            <button class="btn btn--secondary" onclick="downloadQR()">Download QR Code</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certificate Records Tab -->
+            <div id="recordsTab" class="tab-content">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Certificate Records</h3>
+                        <input type="text" class="form-control" placeholder="Search certificates..." id="recordsSearch">
+                    </div>
+                    <div class="card__body">
+                        <div class="records-table" id="recordsTable">
+                            <!-- Records will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analyticsTab" class="tab-content">
+                <div class="analytics-grid">
+                    <div class="metric-card">
+                        <h4>Total Certificates Issued</h4>
+                        <div class="metric-value" id="totalCertificates">0</div>
+                        <div class="metric-change">On blockchain ledger</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Verification Requests</h4>
+                        <div class="metric-value" id="verificationCount">0</div>
+                        <div class="metric-change">Hash lookups</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Success Rate</h4>
+                        <div class="metric-value">100%</div>
+                        <div class="metric-change">Blockchain verified</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employer Dashboard -->
+    <div id="employerDashboard" class="dashboard hidden">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1>Certificate Verification Portal</h1>
+                <button class="btn btn--secondary" onclick="showRoleSelection()">Switch Role</button>
+            </div>
+            
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" data-tab="hash-verify">Hash Key Verification</button>
+                <button class="tab-btn" data-tab="ocr-verify">Advanced OCR Analysis</button>
+                <button class="tab-btn" data-tab="history">Verification History</button>
+            </div>
+
+            <!-- Hash Key Verification Tab -->
+            <div id="hash-verifyTab" class="tab-content active">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>🔑 Verify Certificate with Hash Key</h3>
+                        <p>Enter the blockchain hash key provided by the student or university</p>
+                    </div>
+                    <div class="card__body">
+                        <div class="hash-input-section">
+                            <div class="form-group">
+                                <label class="form-label">Blockchain Hash Key</label>
+                                <input type="text" class="form-control" id="hashInput" placeholder="Enter hash key (e.g., a1b2c3d4e5f6...)" required>
+                            </div>
+                            <button class="btn btn--primary btn--full-width" onclick="verifyHashKey()">🔍 Verify Certificate</button>
+                        </div>
+                        
+                        <div id="hashVerificationResults" class="verification-results hidden">
+                            <!-- Results will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OCR Verification Tab -->
+            <div id="ocr-verifyTab" class="tab-content">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>📄 Advanced OCR Document Analysis</h3>
+                        <p>Upload certificate image/PDF for advanced text extraction and blockchain verification</p>
+                        <div class="ocr-requirements" style="background: var(--color-bg-2); padding: var(--space-12); border-radius: var(--radius-base); margin-top: var(--space-12);">
+                            <strong>Requirements for best OCR results:</strong>
+                            <ul style="margin: var(--space-8) 0; font-size: var(--font-size-sm);">
+                                <li>High resolution images (minimum 300 DPI)</li>
+                                <li>Clear, well-lit photographs</li>
+                                <li>Supported formats: JPEG, PNG, PDF</li>
+                                <li>Maximum file size: 10MB</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="upload-section" id="uploadSection">
+                            <div class="upload-dropzone" id="uploadDropzone">
+                                <div class="upload-icon">📁</div>
+                                <p><strong>Drop your certificate file here</strong></p>
+                                <p>or</p>
+                                <input type="file" id="certificateUpload" accept=".pdf,.jpg,.png,.jpeg" class="form-control">
+                                <p class="text-secondary">Supported formats: JPG, PNG, PDF (Max 10MB)</p>
+                            </div>
+                            <button class="btn btn--primary" onclick="analyzeDocument()" disabled id="analyzeBtn">📊 Start OCR Analysis</button>
+                            <button class="btn btn--outline" onclick="clearUpload()" id="clearBtn" style="display: none;">Clear File</button>
+                        </div>
+                        
+                        <div id="ocrProgress" class="progress-section hidden">
+                            <div class="progress-header">
+                                <h4>OCR Processing Pipeline</h4>
+                                <div class="retry-info">
+                                    <span id="retryCount">Attempt 1/3</span>
+                                </div>
+                            </div>
+                            <div class="progress-steps">
+                                <div class="step active" id="uploadStep">📄 File Upload</div>
+                                <div class="step" id="preprocessStep">🔧 Image Processing</div>
+                                <div class="step" id="ocrStep">🔍 OCR Extraction</div>
+                                <div class="step" id="analysisStep">📊 Text Analysis</div>
+                                <div class="step" id="matchStep">🔗 Blockchain Match</div>
+                            </div>
+                            <div class="ocr-status">
+                                <p id="ocrStatusText">Initializing OCR engine...</p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="ocrProgressFill"></div>
+                                </div>
+                                <div class="progress-percentage" id="progressPercentage">0%</div>
+                            </div>
+                        </div>
+                        
+                        <div id="ocrResults" class="verification-results hidden">
+                            <!-- OCR Results will be populated by JavaScript -->
+                        </div>
+                        
+                        <div id="manualInput" class="card hidden" style="margin-top: var(--space-20); border: 2px dashed var(--color-warning);">
+                            <div class="card__header">
+                                <h4>⚠️ OCR Failed - Manual Text Input</h4>
+                                <p>Please manually enter the certificate details below:</p>
+                            </div>
+                            <div class="card__body">
+                                <form id="manualInputFozrm">
+                                    <div class="form-group">
+                                        <label class="form-label">Student Name</label>
+                                        <input type="text" class="form-control" id="manualName" placeholder="Enter student name as shown on certificate">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Course/Program</label>
+                                        <input type="text" class="form-control" id="manualCourse" placeholder="Enter course name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">University</label>
+                                        <select class="form-control" id="manualUniversity">
+                                            <option value="">Select University</option>
+                                            <option value="Ranchi University">Ranchi University</option>
+                                            <option value="Jharkhand University">Jharkhand University</option>
+                                            <option value="Binod Bihari Mahto Koyalanchal University">Binod Bihari Mahto Koyalanchal University</option>
+                                            <option value="Sido Kanhu Murmu University">Sido Kanhu Murmu University</option>
+                                            <option value="Central University of Jharkhand">Central University of Jharkhand</option>
+                                            <option value="Birsa Agricultural University">Birsa Agricultural University</option>
+                                            <option value="National Institute of Technology Jamshedpur">National Institute of Technology Jamshedpur</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Graduation Year</label>
+                                        <input type="number" class="form-control" id="manualYear" min="2010" max="2030" placeholder="e.g., 2024">
+                                    </div>
+                                    <button type="submit" class="btn btn--primary">🔍 Search Blockchain</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verification History Tab -->
+            <div id="historyTab" class="tab-content">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Verification History</h3>
+                        <div class="filter-controls">
+                            <select class="form-control" id="historyFilter" onchange="filterHistory()">
+                                <option value="all">All Verifications</option>
+                                <option value="valid">Valid Only</option>
+                                <option value="invalid">Invalid Only</option>
+                                <option value="ocr">OCR Verifications</option>
+                                <option value="hash">Hash Verifications</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="history-list" id="verificationHistory">
+                            <!-- History items will be populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Government Dashboard -->
+    <div id="governmentDashboard" class="dashboard hidden">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1>Jharkhand Education Monitoring Portal</h1>
+                <button class="btn btn--secondary" onclick="showRoleSelection()">Switch Role</button>
+            </div>
+            
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" data-tab="overview">System Overview</button>
+                <button class="tab-btn" data-tab="institutions">Jharkhand Institutions</button>
+                <button class="tab-btn" data-tab="compliance">Compliance Monitor</button>
+            </div>
+
+            <!-- System Overview Tab -->
+            <div id="overviewTab" class="tab-content active">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h4>Total Verifications</h4>
+                        <div class="metric-value" id="totalVerifications">0</div>
+                        <div class="metric-change text-success">+12% this month</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Certificates on Chain</h4>
+                        <div class="metric-value" id="onChainCertificates">0</div>
+                        <div class="metric-change text-success">Jharkhand universities</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>OCR Success Rate</h4>
+                        <div class="metric-value" id="ocrSuccessRate">95.7%</div>
+                        <div class="metric-change text-success">Improved accuracy</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Active Institutions</h4>
+                        <div class="metric-value">7</div>
+                        <div class="metric-change">Jharkhand verified</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container" style="position: relative; height: 400px;">
+                    <canvas id="verificationChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Institution Monitor Tab -->
+            <div id="institutionsTab" class="tab-content">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Jharkhand University Activity Monitor</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="institutions-list" id="institutionsList">
+                            <!-- Institution data will be populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compliance Tab -->
+            <div id="complianceTab" class="tab-content">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Compliance & Security Monitoring</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="compliance-items" id="complianceItems">
+                            <div class="compliance-item">
+                                <div class="compliance-status status--success">✅ All Systems Operational</div>
+                                <p>All Jharkhand universities are compliant with blockchain standards</p>
+                            </div>
+                            <div class="compliance-item">
+                                <div class="compliance-status status--info">ℹ️ Regular Audits</div>
+                                <p>Monthly security audits scheduled and completed</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="studentDashboard" class="dashboard hidden">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1>Student Certificate Portal</h1>
+                <p class="text-secondary">Access your digital certificates, download QR codes, and track verification history</p>
+                <button class="btn btn--secondary" onclick="showRoleSelection()">Switch Role</button>
+            </div>
+            
+            <div class="student-portal-info" style="background: var(--color-bg-1); padding: var(--space-16); border-radius: var(--radius-lg); margin-bottom: var(--space-24);">
+                <h4>Why Student Portal is Essential:</h4>
+                <ul>
+                    <li><strong>Digital Certificate Access:</strong> View and download your verified certificates anytime</li>
+                    <li><strong>QR Code Generation:</strong> Create shareable QR codes for employers</li>
+                    <li><strong>Verification Tracking:</strong> Monitor who has verified your certificates</li>
+                    <li><strong>Credential Sharing:</strong> Securely share your achievements with blockchain verification</li>
+                </ul>
+            </div>
+            
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" data-tab="certificates">My Certificates</button>
+                <button class="tab-btn" data-tab="download">QR Code Generator</button>
+                <button class="tab-btn" data-tab="tracking">Verification Tracking</button>
+            </div>
+
+            <!-- My Certificates Tab -->
+            <div id="certificatesTab" class="tab-content active">
+                <div class="certificates-grid" id="studentCertificates">
+                    <!-- Student certificates will be populated -->
+                </div>
+            </div>
+
+            <!-- Download QR Codes Tab -->
+            <div id="downloadTab" class="tab-content">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>QR Code Generator & Downloads</h3>
+                        <p>Generate and download QR codes for easy certificate sharing</p>
+                    </div>
+                    <div class="card__body">
+                        <div class="qr-download-list" id="qrDownloadList">
+                            <!-- QR codes for download -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tracking Tab -->
+            <div id="trackingTab" class="tab-content">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Certificate Verification Tracking</h3>
+                        <p>Monitor who has verified your certificates and when</p>
+                    </div>
+                    <div class="card__body">
+                        <div class="tracking-list" id="trackingList">
+                            <!-- Tracking information will be populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verification Page (Accessible via QR Code) -->
+    <div id="verificationPage" class="verification-page hidden">
+        <div class="container">
+            <div class="verification-header">
+                <h1>Jharkhand Certificate Verification</h1>
+                <p>Verify the authenticity of this certificate on the blockchain</p>
+            </div>
+            <div class="verification-card" id="verificationCard">
+                <!-- Verification details will be populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notification" class="notification hidden">
+        <div class="notification-content">
+            <span id="notificationMessage"></span>
+            <button class="notification-close" onclick="hideNotification()">&times;</button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p id="loadingMessage">Processing...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
